@@ -4,59 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070912">
 <title>Carioca de Luz</title>
 <style>
-  :root { --bg:#0b0d14; --panel:#151a26; --ink:#eef2ff; --muted:#9aa4c0; --accent:#ffb347; --line:#252c3f; }
+  :root { --bg:#070912; --ink:#f4f1ea; --muted:#a9aec4; --accent:#ffe3b0; --line:rgba(255,255,255,.1); --glass:rgba(10,12,24,.58); }
+  * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
     font-family:"Segoe UI", Roboto, system-ui, -apple-system, sans-serif; overflow:hidden; }
   #stage { position:fixed; inset:0; }
-  #ui { position:fixed; left:16px; bottom:16px; max-width:420px; background:var(--panel);
-    border:1px solid var(--line); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
-  h1 { margin:0; font-size:1.6rem; letter-spacing:-0.01em; }
-  h1 span { color:var(--accent); }
-  p, li { margin:0; color:var(--muted); font-size:.92rem; line-height:1.45; }
-  ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px; }
-  b { color:var(--ink); }
-  button { font:inherit; font-weight:600; font-size:1rem; padding:12px 16px; border-radius:12px; border:0;
-    background:var(--accent); color:#1b1206; cursor:pointer; }
-  button:disabled { background:#2a3146; color:var(--muted); cursor:default; }
-  button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  #note { font-size:.85rem; }
-  .sub { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:600; }
+  #ui { position:fixed; left:24px; bottom:24px; width:min(400px, calc(100vw - 32px)); max-height:calc(100% - 48px); overflow:auto;
+    background:var(--glass); -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
+    border:1px solid var(--line); border-radius:22px; padding:26px 26px 20px; display:flex; flex-direction:column; gap:14px; }
+  #ui[hidden] { display:none; }
+  .eyebrow { margin:0; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); opacity:.85; }
+  h1 { margin:0; font-family:"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight:400; font-size:2.5rem;
+    line-height:1; letter-spacing:-.01em; }
+  h1 i { color:var(--accent); font-size:.62em; margin:0 .08em; }
+  p, li { margin:0; color:var(--muted); font-size:.9rem; line-height:1.5; }
+  .lead { color:#d7d9e6; }
+  b { color:var(--ink); font-weight:600; }
+  button { font:inherit; font-weight:600; font-size:1rem; padding:14px 18px; border-radius:999px; border:0;
+    background:linear-gradient(135deg, #fff1cf, #ffc98a 55%, #ff9fb4); color:#24130a; cursor:pointer;
+    box-shadow:0 8px 30px rgba(255,180,120,.25); transition:transform .15s ease, box-shadow .15s ease; }
+  button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 10px 36px rgba(255,180,120,.4); }
+  button:disabled { background:rgba(255,255,255,.08); color:var(--muted); cursor:default; box-shadow:none; }
+  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  #note { font-size:.8rem; }
+  #note:empty { display:none; }
+  .fields { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; }
+  .fields label { display:contents; color:var(--muted); font-size:.85rem; }
+  select { font:inherit; font-size:.88rem; color:var(--ink); background:rgba(255,255,255,.07); border:1px solid var(--line);
+    border-radius:10px; padding:7px 10px; min-width:0; width:100%; }
+  select option { background:#141829; color:var(--ink); }
+  .status { font-size:.8rem; }
+  .file { color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .file input { position:absolute; width:1px; height:1px; opacity:0; }
+  details { border-top:1px solid var(--line); padding-top:12px; }
+  summary { cursor:pointer; color:var(--ink); font-size:.88rem; font-weight:600; list-style:none; }
+  summary::after { content:" +"; color:var(--accent); }
+  details[open] summary::after { content:" –"; }
+  details ul { margin:10px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:4px; }
+  details li, details p { font-size:.84rem; }
+  details p { margin-top:10px; }
+  .foot { font-size:.78rem; }
+  a { color:var(--accent); }
+  @media (max-height:640px) { .lead { display:none; } }
 </style>
 <script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+{ "imports": { "three": "./lib/three.module.min.js" } }
 </script>
 </head>
 <body>
 <div id="stage"></div>
-<div id="ui">
-  <h1>Carioca de <span>Luz</span></h1>
-  <div class="sub">En las Quest 3</div>
-  <ul>
-    <li><b>Mueve los mandos</b> para hacer girar las cariocas.</li>
-    <li><b>A / X</b>: cambia la forma de la bola (en modo LED, el dibujo).</li>
-    <li><b>B / Y</b>: abre o cierra el menú de esa carioca (forma, efecto, dibujo LED, cuerda, música y emisora, grabar, trucos, efectos de luz, aviones, espejo). Apunta con el otro mando y elige con su gatillo.</li>
-    <li><b>Gatillo</b>: chispas.</li>
-    <li><b>Joystick arriba / abajo</b>: alarga o acorta la cuerda.</li>
-    <li><b>Pulsar el joystick</b>: trucos. <i>Libre</i> dice qué truco haces (básico mismo tiempo / tiempo partido, opuestos, mariposa, weave, helicóptero) y cuántas vueltas llevas; <i>Retos</i> te pide uno y lo superas manteniéndolo 4 vueltas.</li>
-    <li><b>Joystick a izquierda / derecha</b>: efectos de luz (reflejos en suelo y paredes, peces koi).</li>
-    <li><b>Botón lateral (agarre)</b>: empieza la canción y se graba; al acabar, replay. Vuelve a pulsarlo para cortar.</li>
-    <li><b>Espejo</b>: un muñeco te copia reflejado en la pared que tengas delante (si no hay, en una pared virtual). <b>Replay</b>: lo ves en miniatura sobre una plataforma flotante; acércale el mando y mantén el gatillo para moverla.</li>
-  </ul>
-  <div class="sub">En el ordenador (prueba)</div>
-  <p>Mueve el ratón para girar una carioca. Teclas <b>1</b> forma (o dibujo LED), <b>2</b> efecto, <b>3</b> trucos (libre / retos), <b>4</b> canción / replay, <b>5</b> reflejos / koi, <b>6</b> aviones de papel, <b>7</b> espejo, <b>8</b> fiesta (chorros y focos al hacer trucos), <b>M</b> menú (clic para elegir), <b>espacio</b> chispas, <b>rueda</b> cuerda.</p>
-  <p>Música: <select id="music"></select> <span id="songname"></span></p>
-  <p>Otro archivo: <input id="song" type="file" accept="audio/*"></p>
+<main id="ui">
+  <p class="eyebrow">Realidad mixta · Meta Quest 3</p>
+  <h1>Carioca <i>de</i> Luz</h1>
+  <p class="lead">Malabares de luz en tu salón. Gira las cariocas y la sala empieza a soñar: se abren los lotos, suben las medusas, los koi salen del agua y, con la luna llena, pasa la ballena.</p>
   <button id="enter" type="button" disabled>Comprobando realidad mixta…</button>
   <p id="note"></p>
-</div>
+  <div class="fields">
+    <label>Música <select id="music"></select></label>
+    <label>Atmósfera <select id="paleta"></select></label>
+    <label>Sueño <select id="sueno"></select></label>
+  </div>
+  <p class="status"><span id="songname"></span> · <label class="file">usar un archivo tuyo<input id="song" type="file" accept="audio/*"></label></p>
+  <details>
+    <summary>Controles</summary>
+    <ul>
+      <li><b>Mueve los mandos</b> para girar las cariocas. Cuanto más giras, más crece la luna y más cosas despiertan.</li>
+      <li><b>B / Y</b>: menú de esa carioca (forma, efecto, cuerda, música, atmósfera, sueño, trucos, espejo…). Apunta con el otro mando y elige con su gatillo.</li>
+      <li><b>A / X</b>: forma de la bola (en modo LED, el dibujo).</li>
+      <li><b>Gatillo</b>: chispas. <b>Joystick arriba / abajo</b>: largo de la cuerda.</li>
+      <li><b>Joystick a los lados</b>: reflejos, agua y koi.</li>
+      <li><b>Pulsar el joystick</b>: trucos (libre o retos).</li>
+      <li><b>Agarre lateral</b>: grabar y ver el replay en miniatura.</li>
+    </ul>
+    <p><b>En el ordenador:</b> mueve el ratón para girar una carioca (si lo dejas quieto, giran solas). Teclas <b>1</b> forma, <b>2</b> efecto, <b>3</b> trucos, <b>4</b> grabar / replay, <b>5</b> agua y koi, <b>6</b> aviones, <b>7</b> espejo, <b>8</b> fiesta, <b>9</b> atmósfera, <b>0</b> sueño, <b>M</b> menú, <b>espacio</b> chispas, <b>rueda</b> cuerda.</p>
+  </details>
+  <p class="foot"><a href="clasico.html">Versión clásica</a></p>
+</main>
 
 <script type="module">
 import * as THREE from 'three';
+import { crearAudio, MUSICA } from './js/audio.js';
+import { crearSueno, SUENO_MODOS } from './js/sueno.js';
 
 const SHAPES = ['Esfera', 'Estrella', 'Diamante', 'Anillo', 'Cubo'];
-const EFFECTS = ['Arcoíris', 'Fuego', 'Hielo', 'Neón', 'Cinta', 'LED', 'Seda'];
+const EFFECTS = ['Arcoíris', 'Fuego', 'Hielo', 'Neón', 'Cinta', 'LED', 'Seda', 'Sueño'];
+// atmósferas: cada una da el color de las cariocas (izquierda y derecha, de la bola a la cola), del agua y de lo que aparece
+const hx = (...c) => c.map((v) => new THREE.Color(v));
+const PALETAS = [
+  { nombre: 'Aurora', poi: [hx(0xff5fa2, 0x8a5cff), hx(0x4dfff0, 0x4d7bff)], agua: hx(0x0d5f86)[0], loto: hx(0xff6aa8, 0xfff0f6), medusa: hx(0x7df9ff, 0xb48cff, 0xff8ad8), aurora: hx(0x3dffb0, 0x8a5cff), luna: hx(0xfff3d6)[0] },
+  { nombre: 'Ámbar', poi: [hx(0xffb347, 0xff4d6d), hx(0xffe9a8, 0xff8a3d)], agua: hx(0x7a3558)[0], loto: hx(0xff9a5c, 0xfff6e0), medusa: hx(0xffc27a, 0xff7a8a, 0xffe9a8), aurora: hx(0xff9a5c, 0xff4d8a), luna: hx(0xffd9a0)[0] },
+  { nombre: 'Abisal', poi: [hx(0x39ffb6, 0x0aa0ff), hx(0xd6f6ff, 0x3d6bff)], agua: hx(0x0a2a7a)[0], loto: hx(0x6ab8ff, 0xffffff), medusa: hx(0x39ffb6, 0x4db8ff, 0xd6f6ff), aurora: hx(0x2bd9ff, 0x2b5cff), luna: hx(0xd6ecff)[0] },
+  { nombre: 'Jardín', poi: [hx(0xff8ad8, 0xffd36b), hx(0x9dff8a, 0x2bd9a0)], agua: hx(0x1a7a5c)[0], loto: hx(0xff8ac8, 0xfff2a8), medusa: hx(0x9dff8a, 0xffd36b, 0xff8ad8), aurora: hx(0x9dff8a, 0xffd36b), luna: hx(0xfffbe0)[0] },
+];
+let PAL = 0;
+const pal = () => PALETAS[PAL];
 const MIN_LEN = 0.35, MAX_LEN = 1.4, START_LEN = 0.9;
 
 /* ---------- escena ---------- */
@@ -68,20 +112,24 @@ renderer.xr.enabled = true;
 document.getElementById('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const PREVIEW_BG = new THREE.Color(0x0b0d14);
+const PREVIEW_BG = new THREE.Color(0x070912);
 scene.background = PREVIEW_BG;
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 50);
-camera.position.set(0, 1.35, 1.9);
-camera.lookAt(0, 1.1, 0);
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.01, 50);
+camera.position.set(0, 1.5, 3.3);
+camera.lookAt(0, 1.25, 0.3);
+// en la portada, la escena se centra en el hueco que deja la tarjeta
+function encuadre() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w > 900) camera.setViewOffset(w, h, -210, 0, w, h); else camera.clearViewOffset();
+}
+encuadre();
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.2));
 const sun = new THREE.DirectionalLight(0xffffff, 1.2);
 sun.position.set(1, 3, 2);
 scene.add(sun);
 
-const grid = new THREE.GridHelper(6, 24, 0x2a3350, 0x1a2033);
-scene.add(grid);
 
 /* ---------- recursos ---------- */
 function alphaTexture(fn) {
@@ -479,8 +527,8 @@ const BALL_W = 0.05, ROPE_DAMP = 0.9994;   // peso de la cuerda frente a la bola
 const TRAIL = 160;           // 2 muestras por fotograma → curva más suave
 const TRAIL_W = [0.075, 0.095, 0.07, 0.05]; // ancho de la estela por efecto
 class Poi {
-  constructor(hue, shape, effect) {
-    this.hue = hue; this.shape = shape; this.effect = effect;
+  constructor(hue, shape, effect, idx) {
+    this.hue = hue; this.shape = shape; this.effect = effect; this.idx = idx; this.side = idx;
     this.len = START_LEN;
     this.chain = new Chain(N, START_LEN / (N - 1), BALL_W, ROPE_DAMP, 1);
     this.streamer = new Chain(12, 0.075, 1, 0.965, 0.35);
@@ -583,6 +631,7 @@ class Poi {
       case 1: return out.setHSL(0.13 - 0.13 * f, 1, 0.6 - 0.25 * f);
       case 2: return out.setHSL(0.5 + 0.12 * f, 1, 0.75 - 0.3 * f);
       case 3: return out.setHSL(this.hue, 1, 0.6);
+      case 7: { const g = pal().poi[this.side]; return out.copy(g[0]).lerp(g[1], Math.min(1, f * 1.15)); }
       default: return out.setHSL((this.hue + f * 0.35) % 1, 1, 0.55);
     }
   }
@@ -638,7 +687,7 @@ class Poi {
       this.trailCount = 0;
     } else if (!isCinta) {
       for (let i = 0; i < this.trailCount; i++) this.trailOrdered[i] = this.trailBuf[(this.trailHead - 1 - i + TRAIL * 2) % TRAIL];
-      const W = TRAIL_W[this.effect], fire = this.effect === 1, bright = 0.55 + 0.45 * en;
+      const W = TRAIL_W[this.effect] || 0.085, fire = this.effect === 1, bright = 0.55 + 0.45 * en;
       this.trail.u.uTime.value = now; this.trail.u.uStyle.value = this.effect;
       updateRibbon(this.trail, this.trailOrdered, this.trailCount,
         (i, c) => { const f = i / c; return W * Math.pow(1 - f, 0.8) * (fire ? 1 + 1.2 * f : 1); },
@@ -668,7 +717,7 @@ class Poi {
   }
 }
 
-const pois = [new Poi(0.87, 1, 3), new Poi(0.52, 0, 0)];
+const pois = [new Poi(0.87, 0, 7, 0), new Poi(0.52, 0, 7, 1)];
 pois[1].drawing = 1;   // cada cuerda empieza con un dibujo distinto
 
 /* ---------- mandos de las Quest ---------- */
@@ -683,6 +732,7 @@ for (let i = 0; i < 2; i++) {
   ctrl.addEventListener('connected', (e) => {
     sources[i] = e.data;
     pois[i].hue = e.data.handedness === 'left' ? 0.87 : 0.52;
+    pois[i].side = e.data.handedness === 'left' ? 0 : 1;
   });
   ctrl.addEventListener('disconnected', () => { sources[i] = null; pois[i].deactivate(); });
 }
@@ -729,52 +779,8 @@ function edgeDots(geo, step) {
   return g;
 }
 
-// objetos low poly alrededor, dejando libre el frente
-const ENV_GEOMS = [
-  new THREE.IcosahedronGeometry(0.16, 0), new THREE.OctahedronGeometry(0.15), new THREE.TetrahedronGeometry(0.18),
-  new THREE.DodecahedronGeometry(0.14), new THREE.TorusGeometry(0.13, 0.045, 4, 6), new THREE.ConeGeometry(0.12, 0.26, 5),
-];
-const envObjs = [];
-let seed = 7;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 9; i++) {
-  const a = (40 + i * 35 + rnd() * 15) * Math.PI / 180, r = 1.7 + rnd() * 1.2;
-  const base = new THREE.Color().setHSL(0.55 + rnd() * 0.35, 1, 0.45);
-  const geo = ENV_GEOMS[i % ENV_GEOMS.length];
-  const o = neon(geo, base);
-  const dots = new THREE.Points(edgeDots(geo, 0.035), new THREE.PointsMaterial({ size: 0.035, map: GLOW, color: base, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  o.add(dots);
-  o.userData.dots = dots;
-  o.position.set(-Math.sin(a) * r, 0.5 + rnd() * 1.7, -Math.cos(a) * r);
-  o.rotation.set(rnd() * 3, rnd() * 3, 0);
-  Object.assign(o.userData, { base, tint: base.clone(), amp: 0, t0: 0, spin: 0.15 + rnd() * 0.3 });
-  o.visible = ENV_ON;
-  world.add(o);
-  envObjs.push(o);
-}
-const _w = new THREE.Vector3();
-// onda de luz: llega antes a los objetos cercanos
-function pulseEnv(from, color, now) {
-  for (const o of envObjs) {
-    o.getWorldPosition(_w);
-    o.userData.t0 = now + _w.distanceTo(from) / 4;
-    o.userData.tint.copy(color);
-  }
-}
-function updateEnv(dt, now) {
-  for (const o of envObjs) {
-    const u = o.userData;
-    if (u.t0 && now >= u.t0) { u.amp = 1; u.t0 = 0; }
-    u.amp *= Math.exp(-dt * 5);
-    o.rotation.y += dt * u.spin;
-    o.scale.setScalar(1 + 0.3 * u.amp);
-    u.edge.material.color.copy(u.base).lerp(u.tint, u.amp).multiplyScalar(0.6 + 0.8 * u.amp);
-    u.fill.material.color.copy(u.edge.material.color);
-    u.fill.material.opacity = 0.04 + 0.2 * u.amp;
-    u.dots.material.color.copy(u.edge.material.color);
-    u.dots.material.size = 0.035 * (1 + 1.2 * u.amp);
-  }
-}
+// onda de luz por la sala: la recogen las medusas del sueño
+function pulseEnv(from, color, now) { sueno.pulso(from, color, now); }
 
 /* detector de vueltas: ángulo de la bola alrededor de la mano en el plano de pared */
 const _d = new THREE.Vector3();
@@ -944,6 +950,7 @@ function buzz(hand) {
 // llamada en cada vuelta completa
 function onLap(poi, hand, side, now) {
   pulseEnv(poi.ball(), poi.colorAt(now, 0, _c), now);
+  sueno.vuelta(poi.idx, poi.ball(), _c, now);
 }
 
 /* ---------- motas y hojas en suspensión ---------- */
@@ -1024,10 +1031,11 @@ function updateFloat(dt, now) {
       _fm.compose(_fp.set(fPos[j], fPos[j + 1], fPos[j + 2]), _fq.setFromEuler(r), _fs);
       leaves.setMatrixAt(k, _fm);
     } else {
-      const c = moteBase[i], f = 0.45 + Math.min(1.5, sp * 2);
+      const c = moteBase[i], f = (0.45 + Math.min(1.5, sp * 2)) * (0.7 + 1.2 * mus.agudos);
       moteCol[j] = c.r * f; moteCol[j + 1] = c.g * f; moteCol[j + 2] = c.b * f;
     }
   }
+  motes.material.size = 0.026 * (1 + 0.5 * mus.pulso);
   moteGeo.attributes.position.needsUpdate = true;
   moteGeo.attributes.color.needsUpdate = true;
   leaves.instanceMatrix.needsUpdate = true;
@@ -1037,63 +1045,32 @@ function updateFloat(dt, now) {
 // Graba por frame: dt + por carioca [activa, x, y, z, forma, efecto, cuerda, gatillo, dibujo]. Al rehacer
 // la física con los mismos datos, el replay sale igual que lo jugado.
 // Con el tema propio el replay va sincronizado con la canción; con la radio se graban 2 min.
-// cada radio lleva varias direcciones: si una falla se prueba la siguiente
-const laut = (...st) => st.map((n) => 'https://stream.laut.fm/' + n);
-const MUSIC = [
-  ['Tema propio (cancion.mp3)', ['cancion.mp3']],
-  ['Radio laut.fm · Techno', laut('techno', 'technoparty')],
-  ['Radio laut.fm · Minimal', laut('minimal', 'techno')],
-];
 const REC_MAX = 120;
-const audio = new Audio();
-audio.preload = 'auto';
+const mus = crearAudio();
 const sel = document.getElementById('music'), songName = document.getElementById('songname');
-MUSIC.forEach(([name], i) => sel.add(new Option(name, i)));
-let urls = [], isFile = true, ok = false, started = false, byAudio = false, mode = 'live', t0 = 0, rec = [], ri = 0;
-audio.addEventListener('playing', () => { ok = true; songName.textContent = '♪ sonando'; });
-audio.addEventListener('error', () => {
-  ok = false;
-  console.warn('Música: no carga', audio.src, audio.error && audio.error.message);
-  if (urls.length) { audio.src = urls.shift(); if (started) startMusic(); return; }
-  songName.textContent = isFile ? 'no encuentro el archivo' : 'la radio no responde';
-});
-audio.addEventListener('ended', () => { if (mode === 'live') { audio.currentTime = 0; audio.play().catch(() => {}); } });
-function setSource(list, file) {
-  urls = list.slice(); isFile = file; ok = false;
-  audio.src = urls.shift();
-  songName.textContent = started ? 'cargando…' : 'suena con el primer clic o tecla';
-  if (started) startMusic();
-}
-function startMusic() {
-  // los fallos de carga los trata el evento 'error'; aquí solo el bloqueo de autoplay
-  audio.play().catch((e) => { if (e.name === 'NotAllowedError') songName.textContent = 'pulsa cualquier tecla o clic para que suene'; });
-}
-sel.addEventListener('change', () => { started = true; setSource(MUSIC[sel.value][1], sel.value === '0'); });
-document.getElementById('song').addEventListener('change', (e) => {
-  const f = e.target.files[0];
-  if (f) { started = true; setSource([URL.createObjectURL(f)], true); }
-});
-setSource(MUSIC[0][1], true);
+MUSICA.forEach((m, i) => sel.add(new Option(m.nombre, i)));
+let byAudio = false, mode = 'live', t0 = 0, rec = [], ri = 0;
+mus.alCambiar = () => { songName.textContent = mus.estado; if (mus.indice >= 0) sel.value = mus.indice; };
+mus.elementos.forEach((el) => el.addEventListener('ended', () => { if (mode === 'live' && el === mus.el) { el.currentTime = 0; mus.reproducir(); } }));
+sel.addEventListener('change', () => { mus.desbloquear(); mus.elegir(+sel.value); });
+document.getElementById('song').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) mus.archivo(f); });
+mus.elegir(0);
 // el navegador solo deja sonar audio tras un clic o tecla: la música arranca con el primero
-function unlockAudio() {
-  if (started && !audio.paused) return;
-  started = true;
-  startMusic();
-}
-window.addEventListener('pointerdown', (e) => { if (e.target !== sel) unlockAudio(); });
+function unlockAudio() { mus.desbloquear(); }
+window.addEventListener('pointerdown', unlockAudio);
 window.addEventListener('keydown', unlockAudio);
-function songTime() { return byAudio ? audio.currentTime : clock.elapsedTime - t0; }
-function songOver() { return byAudio ? audio.ended : songTime() > REC_MAX; }
+function songTime() { return byAudio ? mus.el.currentTime : clock.elapsedTime - t0; }
+function songOver() { return byAudio ? mus.el.ended : songTime() > REC_MAX; }
 function startSong(next, now) {
   mode = next; ri = 0; t0 = clock.elapsedTime;
-  if (next === 'rec') { rec = []; byAudio = isFile && ok; }
+  if (next === 'rec') { rec = []; byAudio = mus.esArchivo(); }
   pois.forEach((p) => p.deactivate());
-  if (byAudio) { audio.currentTime = 0; startMusic(); }
+  if (byAudio) { mus.el.currentTime = 0; mus.reproducir(); }
   pois.forEach((p) => p.label.show(next === 'rec' ? '● Grabando' : '▶ Replay', now + 1));
 }
 function stopSong(now) {
   mode = 'live';
-  if (audio.ended) { audio.currentTime = 0; startMusic(); }
+  if (mus.el.ended) { mus.el.currentTime = 0; mus.reproducir(); }
   pois.forEach((p) => { p.deactivate(); p.label.show('En vivo', now + 1); });
 }
 // botón lateral / tecla 4: vivo → grabar → replay → vivo
@@ -1131,8 +1108,9 @@ const mouse = new THREE.Vector2(0, 0.2);
 const ray = new THREE.Raycaster();
 const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const mouseTarget = new THREE.Vector3(0, 1.3, 0);
-let spaceHeld = false;
+let spaceHeld = false, lastMouse = -99;
 window.addEventListener('pointermove', (e) => {
+  lastMouse = clock.elapsedTime;
   mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 });
@@ -1184,7 +1162,8 @@ void main() {
 }`;
 function surfMat(gloss) {
   return new THREE.ShaderMaterial({ uniforms: { ...vfxU, uGloss: { value: gloss } }, vertexShader: SURF_VS, fragmentShader: SURF_FS,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 }
 // polígono en el plano XZ (normal +Y), como los planos que detectan las Quest
 function polyGeo(pts) {
@@ -1276,7 +1255,7 @@ void main() {
   vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
-const KOI_FS = `uniform vec3 uL[8]; uniform vec3 uC[8]; uniform vec3 uBase; uniform vec3 uSpot; uniform float uSeed; uniform float uOpacity;
+const KOI_FS = `uniform vec3 uL[8]; uniform vec3 uC[8]; uniform vec3 uBase; uniform vec3 uSpot; uniform float uSeed; uniform float uOpacity; uniform float uAire;
 varying vec3 vN; varying vec3 vW; varying vec3 vP; varying float vFin;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -1290,7 +1269,7 @@ void main() {
   vec3 li = vec3(0.35);
   for (int i = 0; i < 8; i++) { vec3 d = uL[i] - vW; float d2 = dot(d, d); li += uC[i] * max(dot(N, d) / sqrt(d2), 0.0) * 0.02 / (d2 + 0.01); }
   float fr = pow(1.0 - max(dot(N, V), 0.0), 2.0);
-  vec3 col = base * (li + 0.2) + fr * (0.3 * base + 0.35);
+  vec3 col = base * (li + 0.2) + fr * (0.3 * base + 0.35) + uAire * (0.3 * base + fr * 0.7 * uSpot);
   float a = mix(0.6, 0.95, fr);
   if (vFin > 0.5) { col = mix(col, vec3(1.0), 0.25); a *= 0.45; }
   vec3 e = vec3(abs(vP.x), vP.y, vP.z) - vec3(${KOI_EYE.x.toFixed(4)}, ${KOI_EYE.y.toFixed(4)}, ${KOI_EYE.z.toFixed(4)});
@@ -1304,7 +1283,7 @@ class Koi {
   constructor(i) {
     const [b, s] = KOI_COLORS[i % KOI_COLORS.length];
     this.u = { uL: vfxU.uL, uC: vfxU.uC, uPhase: { value: 0 }, uAmp: { value: 0.015 }, uBend: { value: 0 },
-      uBase: { value: new THREE.Color(b) }, uSpot: { value: new THREE.Color(s) }, uSeed: { value: i * 7.31 }, uOpacity: { value: 0 } };
+      uBase: { value: new THREE.Color(b) }, uSpot: { value: new THREE.Color(s) }, uSeed: { value: i * 7.31 }, uOpacity: { value: 0 }, uAire: { value: 0 } };
     this.mesh = new THREE.Mesh(koiGeo, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: KOI_VS, fragmentShader: KOI_FS,
       transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     this.mesh.scale.setScalar(0.8 + Math.random() * 0.45);
@@ -1319,7 +1298,7 @@ class Koi {
     this.lag = 0.6 + Math.random() * 0.8;         // s de retraso al seguir la bola
     this.pos = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.focus = new THREE.Vector3();
     this.yaw = 0; this.yawRate = 0; this.pitch = 0; this.v = 0.3; this.vy = 0; this.burst = false;
-    this.rise = 2 + Math.random() * 6; this.drip = 0;
+    this.rise = 2 + Math.random() * 6; this.drip = 0; this.under = true;
   }
   spawn(c) {
     this.pos.set(c.x + (Math.random() - 0.5) * 1.2, c.y + (Math.random() - 0.5) * 0.1, c.z + (Math.random() - 0.5) * 1.2);
@@ -1333,12 +1312,14 @@ class Koi {
     this.focus.lerp(c, 1 - Math.exp(-dt / this.lag));          // sigue la bola con calma
     this.orbA += this.orbS * dt * 0.45;
     const R = b ? this.orbR : 0.6 + this.orbR;
-    const top = water.position.y - 0.07, bot = vfxFloorY + 0.07;
+    const fly = sueno.vuelo, top0 = water.position.y - 0.07, top = top0 + fly * 1.7, bot = vfxFloorY + 0.07;
     this.tgt.set(this.focus.x + Math.cos(this.orbA) * R, 0, this.focus.z + Math.sin(this.orbA) * R);
     // de vez en cuando sube a tocar la superficie, como al comer
     this.rise -= dt;
     if (this.rise < -1.5) this.rise = 3 + Math.random() * 6;
-    const ty = this.rise < 0 ? top : THREE.MathUtils.clamp(top - 0.1 + this.yOff * 0.4 + Math.sin(this.orbA * 0.7) * 0.04, bot, top);
+    let ty = this.rise < 0 ? top0 : THREE.MathUtils.clamp(top0 - 0.1 + this.yOff * 0.4 + Math.sin(this.orbA * 0.7) * 0.04, bot, top0);
+    // con el sueño alto nadan por el aire: a la altura de su bola, o sobre el estanque si no hay ninguna
+    if (fly > 0.02) ty += (THREE.MathUtils.clamp(b ? b.y + this.yOff * 1.2 : top0 + 0.75 + this.yOff * 1.6, bot, top) - ty) * fly * (b ? 1 : 0.7);
     // dirección deseada (horizontal) + separación de los demás y de la cabeza
     _kd.set(this.tgt.x - this.pos.x, 0, this.tgt.z - this.pos.z);
     const dist = _kd.length();
@@ -1372,7 +1353,15 @@ class Koi {
     this.mesh.rotation.set(this.pitch, this.yaw, -this.yawRate * 0.12, 'YXZ');
     this.mesh.position.copy(this.pos);
     // estela en el agua: ondas cuanto más cerca de la superficie y más rápido nade
-    const near = 1 - (top - this.pos.y) / 0.14;
+    // al cruzar la superficie, salpica
+    const under = this.pos.y <= top0 + 0.05;
+    if (under !== this.under && water.visible) {
+      waterPoke(this.pos.x, this.pos.z, -0.04, 1);
+      _t.set(this.pos.x, water.position.y + 0.02, this.pos.z); splash(_t, _kf.set(0, 0, 0), this.u.uSpot.value, 10, 0.6);
+    }
+    this.under = under;
+    this.u.uAire.value += ((under ? 0 : 1) - this.u.uAire.value) * Math.min(1, dt * 3);
+    const near = under ? 1 - (top0 - this.pos.y) / 0.14 : 0;
     if (near > 0 && water.visible) {
       waterPoke(this.pos.x, this.pos.z, -0.006 * near * (0.3 + this.v), 0);
       this.drip += dt * near * (this.burst ? 6 : 1.5);
@@ -1396,6 +1385,18 @@ for (let i = 0; i < WATER_N; i++) for (let j = 0; j < WATER_N; j++) {
   if (Math.hypot(x, z) < WATER_R) wCells.push(i * WATER_N + j, x, z);
 }
 const wCount = wCells.length / 3;
+// el borde del estanque es un ecualizador circular: cada tramo sube con una banda del espectro
+const wRim = new Float32Array(wCount), wBand = new Uint8Array(wCount);
+for (let n = 0; n < wCount; n++) {
+  const x = wCells[n * 3 + 1], z = wCells[n * 3 + 2], t = Math.min(1, Math.max(0, (Math.hypot(x, z) - (WATER_R - 0.33)) / 0.3));
+  wRim[n] = t * t * (3 - 2 * t);
+  wBand[n] = Math.min(7, Math.floor(Math.abs(Math.atan2(x, -z)) / Math.PI * 8));
+}
+function waterHeight(x, z) {
+  const i = Math.round((x - water.position.x) / WATER_CELL + (WATER_N - 1) / 2), j = Math.round((z - water.position.z) / WATER_CELL + (WATER_N - 1) / 2);
+  const h = i < 0 || j < 0 || i >= WATER_N || j >= WATER_N ? 0 : wH[i * WATER_N + j];
+  return water.position.y + WATER_CELL * 0.25 + Math.floor(h / 0.02 + 0.5) * 0.02;
+}
 const wGeo = new THREE.BoxGeometry(WATER_CELL * 0.92, WATER_CELL * 0.5, WATER_CELL * 0.92);
 const wAttr = new THREE.InstancedBufferAttribute(new Float32Array(wCount), 1).setUsage(THREE.DynamicDrawUsage);
 wGeo.setAttribute('aH', wAttr);
@@ -1407,15 +1408,15 @@ void main() {
   vec4 w = modelMatrix * l; vW = w.xyz; vTop = normal.y; vH = aH;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
-const WATER_FS = `uniform vec3 uL[8]; uniform vec3 uC[8]; uniform float uOpacity; varying vec3 vW; varying float vTop; varying float vH;
+const WATER_FS = `uniform vec3 uL[8]; uniform vec3 uC[8]; uniform float uOpacity; uniform vec3 uTinte; uniform float uPulso; varying vec3 vW; varying float vTop; varying float vH;
 void main() {
   vec3 li = vec3(0.0);
   for (int i = 0; i < 8; i++) { vec3 d = uL[i] - vW; li += uC[i] * 0.03 / (dot(d, d) + 0.02); }
-  vec3 col = vec3(0.05, 0.35, 0.55) * (0.6 + 0.5 * vTop) + li + max(vH, 0.0) * 4.0 * vec3(0.6, 0.9, 1.0);
+  vec3 col = uTinte * (0.75 + 0.75 * vTop + 0.5 * uPulso * vTop) + li + max(vH, 0.0) * 4.0 * mix(uTinte, vec3(1.0), 0.6);
   float a = 0.16 + 0.14 * max(vTop, 0.0) + clamp(max(li.r, max(li.g, li.b)), 0.0, 0.4);
   gl_FragColor = vec4(col, a * uOpacity);
 }`;
-const waterU = { uL: vfxU.uL, uC: vfxU.uC, uTime: vfxU.uTime, uOpacity: { value: 0 } };
+const waterU = { uL: vfxU.uL, uC: vfxU.uC, uTime: vfxU.uTime, uOpacity: { value: 0 }, uTinte: { value: PALETAS[0].agua.clone() }, uPulso: { value: 0 } };
 const water = new THREE.InstancedMesh(wGeo, new THREE.ShaderMaterial({ uniforms: waterU, vertexShader: WATER_VS, fragmentShader: WATER_FS,
   transparent: true, depthWrite: false }), wCount);
 for (let n = 0; n < wCount; n++) { _ko.position.set(wCells[n * 3 + 1], 0, wCells[n * 3 + 2]); _ko.updateMatrix(); water.setMatrixAt(n, _ko.matrix); }
@@ -1495,8 +1496,11 @@ function updateWater(dt, show, floorY) {
     }
     wStepAcc = Math.min(wStepAcc + dt, 0.05);
     while (wStepAcc >= 1 / 60) { waterStep(); wStepAcc -= 1 / 60; }
-    const a = wAttr.array;
-    for (let n = 0; n < wCount; n++) a[n] = wH[wCells[n * 3]];
+    // cada golpe de la música suelta un anillo de ondas desde el centro
+    waterU.uPulso.value = mus.pulso;
+    if (mus.golpe) for (let k = 0; k < 14; k++) { const an = k / 14 * Math.PI * 2; waterPoke(water.position.x + Math.sin(an) * 0.3, water.position.z + Math.cos(an) * 0.3, -0.012 * (0.4 + mus.graves), 0); }
+    const a = wAttr.array, bd = mus.bandas;
+    for (let n = 0; n < wCount; n++) a[n] = wH[wCells[n * 3]] + wRim[n] * bd[wBand[n]] * 0.1;
     wAttr.needsUpdate = true;
   }
   // vóxeles en el aire
@@ -1602,7 +1606,7 @@ const avis = Array.from({ length: AVIONES }, (_, j) => {
   const r = 0.4 + 0.6 * ((j * 0.37) % 1), ang = j * 2.4;
   a.pos.set(Math.cos(ang) * r, 0, 0.6 + Math.sin(ang) * r);
   a.quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang);
-  aviMesh.setColorAt(j, new THREE.Color().setHSL(j / AVIONES, 0.9, 0.6));
+  aviMesh.setColorAt(j, new THREE.Color().setHSL(0.06 + 0.08 * ((j * 0.37) % 1), 0.35, 0.86));
   return a;
 });
 const aviTgt = new THREE.Vector3(), aviBack = new THREE.Vector3(), aviBack2 = new THREE.Vector3(), aviNew = new THREE.Vector3();
@@ -1822,7 +1826,7 @@ function nextTrucos(now) {
 }
 const _th = [new THREE.Vector3(), new THREE.Vector3()];
 function updateTrucos(dt, now, presenting) {
-  trkSpr.visible = TRUCOS > 0;
+  trkSpr.visible = false;
   if (!TRUCOS) return;
   const cam = presenting ? renderer.xr.getCamera() : camera;
   cam.getWorldDirection(_tf);
@@ -1830,6 +1834,7 @@ function updateTrucos(dt, now, presenting) {
   pois.forEach((p, i) => { hands[i] = p.anchor; balls[i] = p.active ? p.head.position : null; vels[i] = p.vel; });
   trickStep(dt, now, presenting ? camPos : _th[0].set(camPos.x, 1.6, camPos.z), _th[1].copy(_tf), hands, balls, vels);
   tk.ok *= Math.exp(-dt * 2);
+  trkSpr.visible = TRUCOS === 2 || !!tk.name;
   if (TRUCOS === 2) {
     const goal = RETOS[tk.reto];
     if (tk.name === goal && tk.turns >= RETO_VUELTAS) {
@@ -1854,7 +1859,7 @@ const TECHO = 2.6;               // altura del techo sobre el suelo (m)
 const JET_R = 1.8, JETS = 6, VOX_N = 900;
 const fz = { party: 0, lastName: '', lastTurns: 0, lastOk: 0, queue: [], color: 0 };
 function fiestaFloor() { return renderer.xr.isPresenting ? world.position.y : 0; }
-function beatNow() { return ((isFile && ok && !audio.paused) ? audio.currentTime : clock.elapsedTime) * FIESTA_BPM / 60; }
+function beatNow() { return ((mus.esArchivo() && !mus.el.paused) ? mus.el.currentTime : clock.elapsedTime) * FIESTA_BPM / 60; }
 // programa algo en el siguiente pulso (+ n pulsos)
 function onBeat(n, now, fn) {
   const b = beatNow();
@@ -1905,24 +1910,18 @@ for (let i = 0; i < 6; i++) {
 const BEAM_COLS = [0xff2bd6, 0x2bf0ff, 0x9b5cff, 0xffffff].map((c) => new THREE.Color(c));
 
 // sonido sintetizado (no toca la música)
-let actx = null;
-function fiestaAudio() {
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
-  if (actx.state === 'suspended') actx.resume();
-}
-window.addEventListener('pointerdown', fiestaAudio);
-window.addEventListener('keydown', fiestaAudio);
-function noiseBuf() {
+function noiseBuf(actx) {
   const b = actx.createBuffer(1, actx.sampleRate, actx.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return b;
 }
 let NOISE = null;
 function sfx(kind, power) {
+  const actx = mus.ctx;
   if (!actx || actx.state !== 'running') return;
-  NOISE = NOISE || noiseBuf();
+  NOISE = NOISE || noiseBuf(actx);
   const t = actx.currentTime, out = actx.createGain();
-  out.connect(actx.destination);
+  out.connect(mus.salida);
   if (kind === 'jet') {                 // chorro: ruido filtrado que sube
     const s = actx.createBufferSource(), f = actx.createBiquadFilter();
     s.buffer = NOISE; f.type = 'bandpass'; f.Q.value = 1.2;
@@ -1976,8 +1975,8 @@ function updateFiesta(dt, now) {
     const u = m.userData, sw = Math.sin(b * Math.PI / 2 + u.ph) * 0.6;
     m.position.set(Math.sin(u.a) * 1.4, TECHO, Math.cos(u.a) * 1.4);
     m.rotation.set(sw, 0, Math.cos(b * Math.PI / 4 + u.ph) * 0.5);
-    m.material.uniforms.uColor.value.copy(i % 2 ? col : BEAM_COLS[(Math.floor(b) + 1) % BEAM_COLS.length]);
-    m.material.uniforms.uInt.value = Math.min(1, fz.party) * (0.25 + 0.75 * pulse) * 0.6;
+    m.material.uniforms.uColor.value.copy(pal().medusa[(i + Math.floor(b)) % 3]);
+    m.material.uniforms.uInt.value = Math.min(1, fz.party) * (0.25 + 0.75 * pulse) * 0.3;
   });
   // chorros
   for (const j of jets) {
@@ -2011,7 +2010,7 @@ window.addEventListener('keydown', (e) => { if (e.key === '8') { FIESTA = !FIEST
 // El cuerpo se calcula con la cabeza y los mandos (codos por IK de dos huesos; las piernas, quietas).
 // Espejo: reflejo exacto en la pared real que tengas delante (o en una pared virtual). Replay: muñeco mini en una
 // plataforma flotante; en el replay se agarra acercando el mando y apretando el gatillo, y se suelta donde quieras.
-let ESPEJO = true;              // tecla 7 en el PC
+let ESPEJO = false;              // tecla 7 en el PC
 const MINI = 0.2;               // escala del muñeco del replay (≈ 35 cm, como un conejo)
 const FIG_LIMBS = 12, FIG_BALLS = 9;
 const figGeoCyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1), figGeoSph = new THREE.SphereGeometry(1, 10, 8);
@@ -2229,6 +2228,43 @@ function updateMunecos(dt, now, presenting) {
   figDraw(miniFig, miniMap, MINI * 1.6, now);
 }
 
+/* ---------- el sueño y la atmósfera ---------- */
+const sueno = crearSueno({ scene, world, renderer, GLOW, pois, mus, paleta: pal,
+  agua: { pos: water.position, R: WATER_R, visible: () => water.visible && waterU.uOpacity.value > 0.3, altura: waterHeight } });
+const selPal = document.getElementById('paleta'), selSueno = document.getElementById('sueno');
+PALETAS.forEach((p, i) => selPal.add(new Option(p.nombre, i)));
+SUENO_MODOS.forEach((n, i) => selSueno.add(new Option(i === 1 ? 'Auto (crece al girar)' : i === 2 ? 'Siempre (todo despierto)' : n, i)));
+selSueno.value = 1;
+function aviso(text, now) { (pois.find((q) => q.active) || pois[1]).label.show(text, now); }
+function setPaleta(i, now) {
+  PAL = (i + PALETAS.length) % PALETAS.length;
+  selPal.value = PAL;
+  waterU.uTinte.value.copy(pal().agua);
+  aviso('Atmósfera: ' + pal().nombre, now);
+}
+function setSueno(m, now) {
+  sueno.setModo((m + 3) % 3);
+  selSueno.value = sueno.modo;
+  aviso('Sueño: ' + SUENO_MODOS[sueno.modo], now);
+}
+selPal.addEventListener('change', () => setPaleta(+selPal.value, clock.elapsedTime));
+selSueno.addEventListener('change', () => setSueno(+selSueno.value, clock.elapsedTime));
+window.addEventListener('keydown', (e) => {
+  if (e.key === '9') setPaleta(PAL + 1, clock.elapsedTime);
+  if (e.key === '0') setSueno(sueno.modo + 1, clock.elapsedTime);
+});
+
+// Luz pura: los materiales aditivos suman color sin tocar la transparencia del fondo. Con la mezcla aditiva normal, en
+// realidad mixta todo lo que brilla lleva alrededor un recuadro negro que tapa la sala.
+function soloLuz(m) {
+  if (!m || m.blending !== THREE.AdditiveBlending) return m;
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor;
+  m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+  return m;
+}
+scene.traverse((o) => soloLuz(o.material));
+window.carioca = { sueno, mus, pois };   // para pruebas desde la consola
+
 /* ---------- menú flotante ---------- */
 // B / Y abre o cierra el menú de esa carioca (tecla M en el PC). Se apunta con el otro mando y se elige con su gatillo (clic en el PC).
 // Cada opción pasa al siguiente valor al pulsarla.
@@ -2238,8 +2274,9 @@ const menuRows = [
   { name: 'Efecto', get: (p) => EFFECTS[p.effect], act: (p) => { p.effect = (p.effect + 1) % EFFECTS.length; p.trailCount = 0; } },
   { name: 'Dibujo LED', get: (p) => DRAWINGS[p.drawing].name, act: (p) => { p.drawing = (p.drawing + 1) % DRAWINGS.length; } },
   { name: 'Cuerda', get: (p) => p.len.toFixed(2).replace('.', ',') + ' m', act: (p, now) => p.setLength(p.len + 0.15 > MAX_LEN + 1e-3 ? MIN_LEN : p.len + 0.15, now) },
-  { name: 'Música', get: () => MUSIC[sel.value][0].replace('Radio laut.fm · ', 'Radio ').replace(' (cancion.mp3)', ''),
-    act: () => { sel.value = (+sel.value + 1) % MUSIC.length; started = true; setSource(MUSIC[sel.value][1], sel.value === '0'); } },
+  { name: 'Música', get: () => mus.nombre(), act: () => { mus.desbloquear(); mus.elegir((Math.max(-1, mus.indice) + 1) % MUSICA.length); } },
+  { name: 'Atmósfera', get: () => pal().nombre, act: (p, now) => setPaleta(PAL + 1, now) },
+  { name: 'Sueño', get: () => SUENO_MODOS[sueno.modo], act: (p, now) => setSueno(sueno.modo + 1, now) },
   { name: 'Grabar / replay', get: () => ({ live: 'En vivo', rec: '● Grabando', replay: '▶ Replay' })[mode], act: (p, now) => songButton(now) },
   { name: 'Trucos', get: () => TRUCOS_NAMES[TRUCOS], act: (p, now) => nextTrucos(now) },
   { name: 'Efectos de luz', get: () => VFX_NAMES[VFX], act: (p, now) => setVfx((VFX + 1) % 3, now) },
@@ -2378,18 +2415,19 @@ btn.addEventListener('click', async () => {
 });
 renderer.xr.addEventListener('sessionstart', () => {
   if (mode !== 'live') stopSong(0);
-  scene.background = null; grid.visible = false; ui.hidden = true; needPlace = true;
+  scene.background = null; ui.hidden = true; needPlace = true;
   pois.forEach((p) => p.deactivate());
 });
 renderer.xr.addEventListener('sessionend', () => {
   if (mode !== 'live') stopSong(0);
-  scene.background = PREVIEW_BG; grid.visible = true; ui.hidden = false;
+  scene.background = PREVIEW_BG; ui.hidden = false;
   placeWorld(new THREE.Vector3(0, 0, 0.6), 0, 0);
   pois.forEach((p) => p.deactivate());
 });
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
+  encuadre();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
@@ -2403,6 +2441,7 @@ renderer.setAnimationLoop(() => {
   const now = clock.elapsedTime;
   const presenting = renderer.xr.isPresenting;
   (presenting ? renderer.xr.getCamera() : camera).getWorldPosition(camPos);
+  mus.analizar(dt, now);
 
   if (presenting) {
     if (needPlace) {
@@ -2445,6 +2484,17 @@ renderer.setAnimationLoop(() => {
       if (side) onLap(poi, hand, side, now);
       checkOrb(i, poi, hand, now);
     }
+  } else if (now - lastMouse > 5) {
+    // nadie mueve el ratón: las dos cariocas giran solas
+    for (let i = 0; i < 2; i++) {
+      const poi = pois[i], sg = i ? 1 : -1, a = now * 6.4 * sg + i * Math.PI, hand = i ? 'R' : 'L';
+      poi.anchor.set(sg * 0.5 + Math.cos(a) * 0.17, 1.45 + Math.sin(a) * 0.17, 0);
+      if (!poi.active) poi.activate(poi.anchor);
+      poi.update(dt, now, camPos, false);
+      const side = laps[i].update(poi, camPos);
+      if (side) onLap(poi, hand, side, now);
+      checkOrb(i, poi, hand, now);
+    }
   } else {
     ray.setFromCamera(mouse, camera);
     ray.ray.intersectPlane(plane, mouseTarget);
@@ -2467,9 +2517,9 @@ renderer.setAnimationLoop(() => {
   if (mode === 'rec') recordFrame(dt, trig);
   updateSparks(dt);
   updateLeds(dt);
-  updateEnv(dt, now);
   updateOrb(dt, now, presenting);
   updateFloat(dt, now);
+  sueno.actualizar(dt, now, camPos);
   updateVfx(dt, now, presenting, camPos);
   updateAviones(dt, now, presenting);
   renderer.render(scene, camera);

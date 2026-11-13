@@ -1,30 +1,70 @@
 # Carioca de Luz
 
-Juego de malabares con carioca (poi) para **Meta Quest 3** en realidad mixta (passthrough). Es una sola página web con WebXR y three.js r160.
+Malabares con carioca (poi) para **Meta Quest 3** en realidad mixta. Giras las cariocas en tu salón y la sala empieza a soñar al ritmo de la música. Es una página web con WebXR y three.js r160, sin instalación.
 
-![Carioca de Luz](capturas/version-unida.png)
+![Carioca de Luz](capturas/sueno-aurora.png)
 
-## Qué tiene
+## El sueño
 
-- Cariocas con física de cuerda (Verlet). La cuerda mide entre 0,35 y 1,4 m y se ajusta con el joystick.
-- Bolas brillantes en varias formas (esfera, estrella, diamante, anillo y cubo), con su estela de luz.
-- Efectos de estela: arcoíris, fuego, hielo, neón, cinta y **LED**. En modo LED, la cuerda dibuja emoticonos por persistencia de la vista.
-- Modo aprendizaje con orbes para practicar giros, cruces y weaves.
-- Entorno: objetos de neón, reflejos en el suelo y las paredes, agua de vóxeles con peces koi, aviones en bandada y modo «Fiesta» al hacer trucos.
-- Música: un tema propio o radios de laut.fm.
+Mientras giras, crece la luna que flota en la sala. Cada fase despierta algo, y todo reacciona a la música y al movimiento:
+
+| Fase de la luna | Qué aparece | Cómo reacciona |
+|---|---|---|
+| Nueva | Agua de vóxeles, koi, motas y hojas | Cada golpe de la música suelta un anillo de ondas; el borde del estanque es un ecualizador |
+| Creciente | Se abren los lotos de papel | Se encienden con el pulso |
+| Cuarto | Suben las medusas del agua | Laten con el ritmo y recogen la onda de luz de cada vuelta |
+| Gibosa | Aurora sobre la sala, los koi salen del agua y nadan por el aire | La aurora dibuja el espectro; los koi siguen tus bolas |
+| Llena | Pasa la ballena de luz y la lluvia sube | La ballena canta; las gotas suben en cada golpe |
+
+Cada vuelta completa deja una estrella que se une a la anterior, así que tus giros dibujan constelaciones. Si paras, la luna mengua y todo vuelve al agua.
+
+En el menú, **Sueño** tiene tres modos: *Auto* (crece al girar), *Siempre* (todo despierto) y *Apagado*.
+
+## Música
+
+- **Sueño generativo** (por defecto): música propia que se toca sola. Quietas las cariocas, solo un colchón y un latido; al girar entran el bombo, el plato y el arpegio, y cada vuelta toca una campana.
+- **Radios de internet**: SomaFM (ambient, chill, trance) y laut.fm (techno, minimal). Si una emisora no responde, vuelve la música generativa.
+- **Tu música**: deja un `cancion.mp3` junto a `index.html` o elige un archivo en la portada.
+
+El sonido pasa por un analizador (graves, medios, agudos, pulso y espectro). Si una radio no permite analizarla, suena igual y el mundo sigue un pulso de reserva.
+
+## Atmósferas
+
+Cuatro paletas que cambian a la vez las cariocas, el agua, los lotos, las medusas, la aurora y la luna: **Aurora**, **Ámbar**, **Abisal** y **Jardín**.
+
+| | |
+|---|---|
+| ![Ámbar](capturas/sueno-ambar.png) | ![Ballena de luz](capturas/ballena-de-luz.png) |
+
+## Lo que ya tenía
+
+- Cariocas con física de cuerda (Verlet), largo ajustable entre 0,35 y 1,4 m.
+- Formas de bola y efectos de estela: Sueño (nuevo, por defecto), arcoíris, fuego, hielo, neón, cinta, seda y LED con dibujos por persistencia de la vista.
+- Detector de trucos (libre y retos), fiesta de chorros y focos al hacer trucos, aviones de papel en bandada, espejo, y grabación con replay en miniatura.
+- Reflejos de luz en el suelo y las paredes reales de la sala.
+
+La versión anterior sigue en [`clasico.html`](clasico.html).
 
 ## Controles
 
 | Quest 3 | PC (modo de prueba) | Acción |
 |---|---|---|
-| Mover los mandos | Ratón | Girar la carioca |
+| Mover los mandos | Ratón (quieto: giran solas) | Girar las cariocas |
+| B / Y | M | Menú: forma, efecto, cuerda, música, atmósfera, sueño, trucos… |
 | A / X | 1 | Forma de la bola (o dibujo en modo LED) |
-| B / Y | 2 | Efecto de la estela |
-| Pulsar el joystick | 3 | Modo aprendizaje |
-| Agarre lateral | 4 | Música |
-| Joystick izquierda / derecha | 5 | Reflejos / koi |
 | Gatillo | Espacio | Chispas |
 | Joystick arriba / abajo | Rueda | Largo de la cuerda |
+| Joystick izquierda / derecha | 5 | Reflejos, agua y koi |
+| Pulsar el joystick | 3 | Trucos |
+| Agarre lateral | 4 | Grabar y replay |
+| | 2, 6, 7, 8, 9, 0 | Efecto, aviones, espejo, fiesta, atmósfera, sueño |
+
+## Archivos
+
+- `index.html`: el juego (cariocas, agua, koi, trucos, menú).
+- `js/audio.js`: música generativa, radios y análisis del sonido.
+- `js/sueno.js`: luna, lotos, medusas, aurora, ballena, estrellas y lluvia.
+- `lib/three.module.min.js`: three.js r160 incluido, para no depender de otra web.
 
 ## Probarlo en local
 
@@ -32,21 +72,10 @@ Juego de malabares con carioca (poi) para **Meta Quest 3** en realidad mixta (pa
 python -m http.server 8080
 ```
 
-En el PC, abre http://localhost:8080/index.html.
-
-Las Quest solo activan la realidad mixta si la página es segura (HTTPS). En la red local puedes usar `servidor_https.py` con un certificado propio:
+En el PC, abre http://localhost:8080/. Las Quest solo activan la realidad mixta si la página es segura (HTTPS): usa GitHub Pages o, en la red local, `servidor_https.py` con un certificado propio:
 
 ```bash
 openssl req -x509 -newkey rsa:2048 -nodes -days 825 -keyout clave.pem -out cert.pem \
   -subj "/CN=carioca-local" -addext "subjectAltName=IP:<IP-DE-TU-PC>"
 python servidor_https.py
 ```
-
-En el navegador de las Quest, abre `https://<IP-DE-TU-PC>:8443/index.html` y acepta el aviso del certificado.
-
-## Capturas
-
-| | |
-|---|---|
-| ![LED](capturas/led-dibujos.png) | ![Koi](capturas/koi-natacion.png) |
-| ![Agua](capturas/agua-voxeles.png) | ![Aviones](capturas/bandada.png) |
