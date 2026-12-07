@@ -79,3 +79,9 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 825 -keyout clave.pem -out cert.
   -subj "/CN=carioca-local" -addext "subjectAltName=IP:<IP-DE-TU-PC>"
 python servidor_https.py
 ```
+
+## Apoyar el proyecto
+
+Si te ha gustado y te apetece, puedes invitarme a un café ☕. Sin compromiso, ¡gracias!
+
+[![Invítame a un café en Ko-fi](https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame_a_un_caf%C3%A9-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/trastorillo)
